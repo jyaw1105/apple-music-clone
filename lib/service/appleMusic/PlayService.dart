@@ -147,7 +147,7 @@ class PlayController extends GetNotifier<PlayControllerModel> {
 
   void changeVolume(double volume, {bool updateSystem = false}) {
     if (updateSystem) {
-      VolumeController().setVolume(volume);
+      VolumeController.instance.setVolume(volume);
     }
     change(state!.copyWith(volume: volume), status: RxStatus.success());
   }
@@ -208,11 +208,11 @@ class PlayController extends GetNotifier<PlayControllerModel> {
   void onInit() {
     super.onInit();
     print('onInit');
-    VolumeController().showSystemUI = true;
-    VolumeController().listener((volume) {
+    VolumeController.instance.showSystemUI = true;
+    VolumeController.instance.addListener((volume) {
       changeVolume(volume);
     });
-    VolumeController().getVolume().then((volume) {
+    VolumeController.instance.getVolume().then((volume) {
       changeVolume(volume);
     });
   }

@@ -30,8 +30,8 @@ class AppleMusicToken {
   // String get countryCode => _countryCode;
 
   String get token {
-    if ((appConfig.env.developerToken ?? '').isNotEmpty) {
-      return appConfig.env.developerToken!;
+    if ((appConfig.env.developerToken).isNotEmpty) {
+      return appConfig.env.developerToken;
     }
     String token = "";
     final jwt = JWT(

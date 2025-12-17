@@ -35,7 +35,7 @@ class SearchPageController extends GetxController {
     });
   }
 
-  final AppleMusicService appleMusicService = AppleMusicService();
+  final AppleMusicService appleMusicService = Get.find<AppleMusicService>();
 
   void searchOnSubmitted(String value) {
     if (searchModelRx.value.searchText.isEmpty) {

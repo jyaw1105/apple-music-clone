@@ -2,13 +2,32 @@ import 'package:apple_music_clone/core/app_export.dart';
 import 'package:apple_music_clone/data/AppleMusicToken.dart';
 import 'package:apple_music_clone/data/DioClient.dart';
 import 'package:apple_music_clone/model/Albums/Albums.dart';
+import 'package:apple_music_clone/model/ChartItem.dart';
 import 'package:apple_music_clone/model/ChartResponse.dart';
 import 'package:apple_music_clone/model/Genre.dart';
 import 'package:apple_music_clone/model/Playlists.dart';
+import 'package:apple_music_clone/model/PlaylistsAttribute.dart';
 import 'package:apple_music_clone/model/SearchResult.dart';
 import 'package:apple_music_clone/model/Songs.dart';
+import 'package:apple_music_clone/model/common/Artwork.dart';
 
-class AppleMusicService {
+abstract class AppleMusicService {
+  Future<Playlists> getStorefrontPlaylist();
+  Future<ChartResponse> getEditorial({int? limit});
+  Future<List<Playlists>> getMostPlayedPlaylist({int limit = 10});
+  Future<List<Albums>> getMostPlayedAlbums({int limit = 10});
+  Future<List<Songs>> get100TopSongs();
+  Future<List<Genre>> getGenres({int? limit});
+  Future<List<Playlists>> getPlaylistsByChart(
+    String chart, {
+    int? limit,
+    int? offset,
+  });
+  Future<Playlists> getDataByHref(String href);
+  Future<Map<String, SearchParam>> searchTerm(String term);
+}
+
+class AppleMusicServiceImpl extends AppleMusicService {
   final AppleMusicToken _appleMusicToken = Get.find<AppleMusicToken>();
   final AppleMusicDio appleMusicDio = AppleMusicDio();
 
@@ -17,6 +36,7 @@ class AppleMusicService {
     return Uri.parse(_);
   }
 
+  @override
   Future<Playlists> getStorefrontPlaylist() async {
     final Map<String, String> queryParameters = {
       "filter[storefront-chart]": _appleMusicToken.countryCode
@@ -30,6 +50,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<ChartResponse> getEditorial({int? limit}) async {
     final Map<String, String> queryParameters = {
       "types": "playlists,albums",
@@ -46,6 +67,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<List<Playlists>> getMostPlayedPlaylist({int limit = 10}) async {
     final String url =
         "/v1/catalog/${_appleMusicToken.countryCode}/charts?chart=most-played&limit=$limit&types=playlists";
@@ -60,6 +82,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<List<Albums>> getMostPlayedAlbums({int limit = 10}) async {
     final String url =
         "/v1/catalog/${_appleMusicToken.countryCode}/charts?chart=most-played&limit=$limit&types=albums";
@@ -74,6 +97,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<List<Songs>> get100TopSongs() async {
     //albums, music-videos, playlists, songs
     final String url =
@@ -89,6 +113,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<List<Genre>> getGenres({int? limit}) async {
     final Map<String, String> queryParameters = {};
     if (limit != null) {
@@ -102,6 +127,7 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<List<Playlists>> getPlaylistsByChart(
     String chart, {
     int? limit,
@@ -126,12 +152,14 @@ class AppleMusicService {
     });
   }
 
+  @override
   Future<Playlists> getDataByHref(String href) async {
     return await appleMusicDio.dio.getUri(Uri.parse(href)).then((value) {
       return Playlists.fromJson(value.data['data'][0]);
     });
   }
 
+  @override
   Future<Map<String, SearchParam>> searchTerm(String term) async {
     String url =
         "/v1/catalog/MY/search?types=playlists,albums,songs&with=topResults&limit=25&term=$term";
@@ -140,5 +168,285 @@ class AppleMusicService {
         return MapEntry(key, SearchParam.fromJsonMixed(value));
       });
     });
+  }
+}
+
+class AppleMusicServiceMock extends AppleMusicService {
+  @override
+  Future<List<Songs>> get100TopSongs() async {
+    /// types: albums, playlists, songs
+    return [
+      Songs(id: "id", type: 'songs', href: 'songs'),
+    ];
+  }
+
+  @override
+  Future<Playlists> getDataByHref(String href) async {
+    if(href == 'playlists') {
+      return Playlists(
+        id: 'id',
+        type: 'playlists',
+        href: href,
+        attributes: PlaylistsAttribute(
+          artwork: Artwork(
+              height: 100,
+              width: 100,
+              url:
+                  'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+          curatorName: '',
+          isChart: false,
+          name: 'Album',
+          playlistType: 'editorial',
+          url:
+              'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp',
+        ),
+      );
+    }
+
+    if(href == 'albums') {
+      return Playlists(
+        id: 'id',
+        type: 'albums',
+        href: href,
+        attributes: PlaylistsAttribute(
+          artwork: Artwork(
+              height: 100,
+              width: 100,
+              url:
+                  'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+          curatorName: '',
+          isChart: false,
+          name: 'Album',
+          playlistType: 'editorial',
+          url:
+              'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp',
+        ),
+      );
+    }
+    return Playlists(
+      id: 'id',
+      type: 'albums',
+      href: href,
+      attributes: PlaylistsAttribute(
+        artwork: Artwork(
+            height: 100,
+            width: 100,
+            url:
+                'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+        curatorName: '',
+        isChart: false,
+        name: 'Album',
+        playlistType: 'editorial',
+        url:
+            'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp',
+      ),
+    );
+  }
+
+  @override
+  Future<ChartResponse> getEditorial({int? limit}) async {
+    return ChartResponse(
+      songs: [
+        ChartItem(
+            name: 'Top 10 Pop Songs',
+            data: [Songs(id: 'id', type: 'songs', href: 'songs')])
+      ],
+      cityCharts: [
+        ChartItem(
+          name: 'Top 10 Playlist',
+          data: [
+            Playlists(
+              id: 'id',
+              type: 'playlists',
+              href: 'playlists',
+              attributes: PlaylistsAttribute(
+                  artwork: Artwork(
+                      height: 100,
+                      width: 100,
+                      url:
+                          'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+                  curatorName: 'curatorName',
+                  isChart: true,
+                  name: 'name',
+                  playlistType: 'editorial',
+                  url:
+                      'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+            )
+          ],
+        )
+      ],
+      dailyGlobalTopCharts: [
+        ChartItem(
+          name: 'Top 10 Playlist',
+          data: [
+            Playlists(
+              id: 'id',
+              type: 'playlists',
+              href: 'playlists',
+              attributes: PlaylistsAttribute(
+                  artwork: Artwork(
+                      height: 100,
+                      width: 100,
+                      url:
+                          'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+                  curatorName: 'curatorName',
+                  isChart: true,
+                  name: 'name',
+                  playlistType: 'editorial',
+                  url:
+                      'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+            )
+          ],
+        ),
+      ],
+      playlists: [
+        ChartItem(
+          name: 'Top 10 Playlist',
+          data: [
+            Playlists(
+              id: 'id',
+              type: 'playlists',
+              href: 'playlists',
+              attributes: PlaylistsAttribute(
+                  artwork: Artwork(
+                      height: 100,
+                      width: 100,
+                      url:
+                          'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+                  curatorName: 'curatorName',
+                  isChart: true,
+                  name: 'name',
+                  playlistType: 'editorial',
+                  url:
+                      'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+            )
+          ],
+        )
+      ],
+      albums: [
+        ChartItem(
+          name: 'Top Album',
+          data: [
+            Albums(id: 'id', type: 'albums', href: 'albums'),
+          ],
+        )
+      ],
+    );
+  }
+
+  @override
+  Future<List<Genre>> getGenres({int? limit}) async {
+    return [
+      Genre(id: 'id', href: 'href', attributes: GenreAttribute(name: 'Pop')),
+      Genre(
+          id: 'id', href: 'href', attributes: GenreAttribute(name: 'Country')),
+      Genre(id: 'id', href: 'href', attributes: GenreAttribute(name: 'Rock')),
+      Genre(id: 'id', href: 'href', attributes: GenreAttribute(name: 'R&B')),
+    ];
+  }
+
+  @override
+  Future<List<Albums>> getMostPlayedAlbums({int limit = 10}) {
+    // TODO: implement getMostPlayedAlbums
+    throw UnimplementedError();
+  }
+
+  @override
+  Future<List<Playlists>> getMostPlayedPlaylist({int limit = 10}) async {
+    return [
+      Playlists(
+        id: 'id',
+        type: 'playlists',
+        href: 'playlists',
+        attributes: PlaylistsAttribute(
+            artwork: Artwork(
+                height: 100,
+                width: 100,
+                url:
+                    'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+            curatorName: 'curatorName',
+            isChart: true,
+            name: 'name',
+            playlistType: 'editorial',
+            url:
+                'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+      ),
+    ];
+  }
+
+  @override
+  Future<List<Playlists>> getPlaylistsByChart(String chart,
+      {int? limit, int? offset}) async {
+    return [
+      Playlists(
+        id: 'id',
+        type: 'playlists',
+        href: 'playlists',
+        attributes: PlaylistsAttribute(
+            artwork: Artwork(
+                height: 100,
+                width: 100,
+                url:
+                    'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+            curatorName: 'curatorName',
+            isChart: true,
+            name: 'name',
+            playlistType: 'editorial',
+            url:
+                'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+      ),
+    ];
+  }
+
+  @override
+  Future<Playlists> getStorefrontPlaylist() async {
+    return Playlists(
+      id: 'id',
+      type: 'songs',
+      href: 'songs',
+      attributes: PlaylistsAttribute(
+        artwork: Artwork(
+            height: 100,
+            width: 100,
+            url:
+                'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+        curatorName: '',
+        isChart: false,
+        name: 'name',
+        playlistType: 'editorial',
+        url:
+            'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp',
+      ),
+    );
+  }
+
+  @override
+  Future<Map<String, SearchParam>> searchTerm(String term) async {
+    return {
+      term: SearchParam(
+        data: [
+          Playlists(
+            id: 'id',
+            type: 'playlists',
+            href: 'playlists',
+            attributes: PlaylistsAttribute(
+                artwork: Artwork(
+                    height: 100,
+                    width: 100,
+                    url:
+                        'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+                curatorName: 'curatorName',
+                isChart: true,
+                name: 'name',
+                playlistType: 'editorial',
+                url:
+                    'https://is1-ssl.mzstatic.com/image/thumb/Video115/v4/56/dc/0a/56dc0a5a-2d40-8c3a-a10e-a0fda1898b94/Job4aa95986-4595-4d7d-b439-07c0e2a679d6-124458662-PreviewImage_preview_image_nonvideo_sdr-Time1633041459287.png/400x400cc.webp'),
+          ),
+          // Albums(id: 'albums', type: 'albums', href: 'href'),
+          // Songs(id: "songs", type: 'songs', href: 'href'),
+        ],
+        href: 'playlists',
+      ),
+    };
   }
 }

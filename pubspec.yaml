@@ -71,8 +71,8 @@ dependencies:
   ## MUSIC
   # music_kit: ^1.1.0
   # perfect_volume_control:
-  volume_controller:
-  audioplayers:
+  volume_controller: ^3.4.0
+  audioplayers: ^6.4.0
   
   ## Connectivity
   connectivity_plus:
@@ -92,9 +92,9 @@ dev_dependencies:
   envied_generator:
 
   ## APP ICON
-  flutter_launcher_icons: 0.11.0
+  flutter_launcher_icons: ^0.14.3
 
-  flutter_lints: ^2.0.0
+  flutter_lints: ^5.0.0
   ## change package name
   change_app_package_name:
 

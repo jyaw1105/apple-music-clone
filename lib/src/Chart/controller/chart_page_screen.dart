@@ -10,7 +10,7 @@ class ChartPageController extends GetxController {
   final String? href;
   final Playlists? playlists;
   late Rx<ChartModel> chartModel;
-  final AppleMusicService appleMusicService = AppleMusicService();
+  final AppleMusicService appleMusicService = Get.find<AppleMusicService>();
   ChartPageController({required this.href, required this.playlists});
 
   @override

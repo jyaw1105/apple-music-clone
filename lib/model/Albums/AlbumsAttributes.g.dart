@@ -19,7 +19,7 @@ AlbumsAttributes _$AlbumsAttributesFromJson(Map<String, dynamic> json) =>
       isMasteredForItunes: json['isMasteredForItunes'] as bool,
       isSingle: json['isSingle'] as bool,
       name: json['name'] as String,
-      trackCount: json['trackCount'] as int,
+      trackCount: (json['trackCount'] as num).toInt(),
       url: json['url'] as String,
       contentRating: json['contentRating'] as String?,
     );

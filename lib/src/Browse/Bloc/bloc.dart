@@ -18,7 +18,7 @@ class BrowseBloc extends Bloc<BrowseEvent, BrowseState> {
     on<FetchMostPlaylists>(_mapFetchMostPlaylistsEvent);
   }
 
-  final AppleMusicService appleMusicService = AppleMusicService();
+  final AppleMusicService appleMusicService = Get.find<AppleMusicService>();
   void _mapFetchStorefrontEvent(
       FetchStorefront event, Emitter<BrowseState> emit) async {
     ChartResponse chartResponse = await appleMusicService.getEditorial();

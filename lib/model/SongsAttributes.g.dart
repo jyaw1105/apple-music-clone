@@ -16,8 +16,8 @@ SongsAttributes _$SongsAttributesFromJson(Map<String, dynamic> json) =>
       audioVariants: json['audioVariants'] as String?,
       composerName: json['composerName'] as String?,
       contentRating: json['contentRating'] as String?,
-      discNumber: json['discNumber'] as int?,
-      durationInMillis: json['durationInMillis'] as int,
+      discNumber: (json['discNumber'] as num?)?.toInt(),
+      durationInMillis: (json['durationInMillis'] as num).toInt(),
       genreNames: (json['genreNames'] as List<dynamic>)
           .map((e) => e as String)
           .toList(),
